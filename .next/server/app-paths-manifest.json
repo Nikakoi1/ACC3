@@ -1,0 +1,7 @@
+{
+  "/(bookkeeping)/accounts/page": "app/(bookkeeping)/accounts/page.js",
+  "/(bookkeeping)/journal-entries/page": "app/(bookkeeping)/journal-entries/page.js",
+  "/(bookkeeping)/trial-balance/page": "app/(bookkeeping)/trial-balance/page.js",
+  "/(reporting)/balance-sheet/page": "app/(reporting)/balance-sheet/page.js",
+  "/(operations)/salaries/page": "app/(operations)/salaries/page.js"
+}

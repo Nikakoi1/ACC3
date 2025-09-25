@@ -1,0 +1,630 @@
+openapi: 3.0.3
+info:
+  title: Accounting Application API
+  description: Full-stack accounting application with modular multi-panel interface
+  version: 1.0.0
+  contact:
+    name: Development Team
+    email: dev@accounting-app.com
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+  - url: https://app.accounting.com/api
+    description: Production server
+
+paths:
+  /auth/login:
+    post:
+      summary: User login
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /organizations:
+    get:
+      summary: Get user organizations
+      tags:
+        - Organizations
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Organizations retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationsResponse'
+    post:
+      summary: Create new organization
+      tags:
+        - Organizations
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrganizationRequest'
+      responses:
+        '201':
+          description: Organization created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrganizationResponse'
+
+  /accounts:
+    get:
+      summary: Get chart of accounts
+      tags:
+        - Chart of Accounts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: organization_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: parent_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: account_type
+          in: query
+          schema:
+            type: string
+            enum: [asset, liability, equity, revenue, expense]
+      responses:
+        '200':
+          description: Accounts retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountsResponse'
+    post:
+      summary: Create new account
+      tags:
+        - Chart of Accounts
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '201':
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateAccountResponse'
+
+  /accounts/{id}:
+    put:
+      summary: Update account
+      tags:
+        - Chart of Accounts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccountRequest'
+      responses:
+        '200':
+          description: Account updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateAccountResponse'
+
+  /journal-entries:
+    get:
+      summary: Get journal entries
+      tags:
+        - Journal Entries
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: organization_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, posted, reversed]
+        - name: date_from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Journal entries retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalEntriesResponse'
+    post:
+      summary: Create journal entry
+      tags:
+        - Journal Entries
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJournalEntryRequest'
+      responses:
+        '201':
+          description: Journal entry created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateJournalEntryResponse'
+
+  /journal-entries/{id}/post:
+    post:
+      summary: Post journal entry
+      tags:
+        - Journal Entries
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Journal entry posted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostJournalEntryResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            email:
+              type: string
+              format: email
+            full_name:
+              type: string
+            role:
+              type: string
+              enum: [admin, accountant, user]
+            language_preference:
+              type: string
+              enum: [en, ka]
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+
+    OrganizationsResponse:
+      type: object
+      properties:
+        organizations:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              functional_currency:
+                type: string
+              reporting_period_start:
+                type: string
+                format: date
+              reporting_period_end:
+                type: string
+                format: date
+              role:
+                type: string
+                enum: [admin, accountant, user]
+
+    CreateOrganizationRequest:
+      type: object
+      required:
+        - name
+        - functional_currency
+        - reporting_period_start
+        - reporting_period_end
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        functional_currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        reporting_period_start:
+          type: string
+          format: date
+        reporting_period_end:
+          type: string
+          format: date
+
+    CreateOrganizationResponse:
+      type: object
+      properties:
+        organization:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            functional_currency:
+              type: string
+            reporting_period_start:
+              type: string
+              format: date
+            reporting_period_end:
+              type: string
+              format: date
+
+    AccountsResponse:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+
+    Account:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        name_ka:
+          type: string
+        account_type:
+          type: string
+          enum: [asset, liability, equity, revenue, expense]
+        parent_id:
+          type: string
+          format: uuid
+        is_active:
+          type: boolean
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        balance:
+          type: object
+          properties:
+            debit:
+              type: number
+              multipleOf: 0.01
+            credit:
+              type: number
+              multipleOf: 0.01
+            net:
+              type: number
+              multipleOf: 0.01
+
+    CreateAccountRequest:
+      type: object
+      required:
+        - organization_id
+        - code
+        - name
+        - account_type
+      properties:
+        organization_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        name_ka:
+          type: string
+          maxLength: 255
+        account_type:
+          type: string
+          enum: [asset, liability, equity, revenue, expense]
+        parent_id:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 1000
+        description_ka:
+          type: string
+          maxLength: 1000
+
+    CreateAccountResponse:
+      type: object
+      properties:
+        account:
+          $ref: '#/components/schemas/Account'
+
+    UpdateAccountRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        name_ka:
+          type: string
+          maxLength: 255
+        parent_id:
+          type: string
+          format: uuid
+        description:
+          type: string
+          maxLength: 1000
+        description_ka:
+          type: string
+          maxLength: 1000
+        is_active:
+          type: boolean
+
+    UpdateAccountResponse:
+      type: object
+      properties:
+        account:
+          $ref: '#/components/schemas/Account'
+
+    JournalEntriesResponse:
+      type: object
+      properties:
+        journal_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalEntry'
+        total_count:
+          type: integer
+
+    JournalEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entry_number:
+          type: string
+        description:
+          type: string
+        description_ka:
+          type: string
+        entry_date:
+          type: string
+          format: date
+        total_amount:
+          type: number
+          multipleOf: 0.01
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        status:
+          type: string
+          enum: [draft, posted, reversed]
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalEntryLine'
+
+    JournalEntryLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        account:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            code:
+              type: string
+            name:
+              type: string
+        description:
+          type: string
+        debit_amount:
+          type: number
+          multipleOf: 0.01
+          minimum: 0
+        credit_amount:
+          type: number
+          multipleOf: 0.01
+          minimum: 0
+
+    CreateJournalEntryRequest:
+      type: object
+      required:
+        - organization_id
+        - description
+        - entry_date
+        - currency
+        - lines
+      properties:
+        organization_id:
+          type: string
+          format: uuid
+        description:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description_ka:
+          type: string
+          maxLength: 255
+        entry_date:
+          type: string
+          format: date
+        reference_number:
+          type: string
+          maxLength: 50
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        lines:
+          type: array
+          minItems: 2
+          items:
+            type: object
+            required:
+              - account_id
+              - debit_amount
+              - credit_amount
+            properties:
+              account_id:
+                type: string
+                format: uuid
+              description:
+                type: string
+                maxLength: 255
+              debit_amount:
+                type: number
+                multipleOf: 0.01
+                minimum: 0
+              credit_amount:
+                type: number
+                multipleOf: 0.01
+                minimum: 0
+
+    CreateJournalEntryResponse:
+      type: object
+      properties:
+        journal_entry:
+          $ref: '#/components/schemas/JournalEntry'
+
+    PostJournalEntryResponse:
+      type: object
+      properties:
+        journal_entry:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              type: string
+              enum: [posted]
+            posted_at:
+              type: string
+              format: date-time
+            posted_by:
+              type: string
+              format: uuid
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+        timestamp:
+          type: string
+          format: date-time
+        request_id:
+          type: string
+          format: uuid

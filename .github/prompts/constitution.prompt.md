@@ -1,68 +1,184 @@
----
-description: Create or update the project constitution from interactive or provided principle inputs, ensuring all dependent templates stay in sync.
-# (No scripts section: constitution edits are manual authoring assisted by the agent)
----
+# Accounting App Constitution
 
-You are updating the project constitution at `.specify/memory/constitution.md`. This file is a TEMPLATE containing placeholder tokens in square brackets (e.g. `[PROJECT_NAME]`, `[PRINCIPLE_1_NAME]`). Your job is to (a) collect/derive concrete values, (b) fill the template precisely, and (c) propagate any amendments across dependent artifacts.
+## Part 1: Core Principles and Requirements
 
-Follow this execution flow:
+### 1.1 Fundamental Principles
 
-1. Load the existing constitution template at `.specify/memory/constitution.md`.
-   - Identify every placeholder token of the form `[ALL_CAPS_IDENTIFIER]`.
-   **IMPORTANT**: The user might require less or more principles than the ones used in the template. If a number is specified, respect that - follow the general template. You will update the doc accordingly.
+#### Clarity Over Complexity
+- Every financial operation must be immediately understandable
+- Code readability takes precedence over optimization
+- Documentation is mandatory for all accounting logic
 
-2. Collect/derive values for placeholders:
-   - If user input (conversation) supplies a value, use it.
-   - Otherwise infer from existing repo context (README, docs, prior constitution versions if embedded).
-   - For governance dates: `RATIFICATION_DATE` is the original adoption date (if unknown ask or mark TODO), `LAST_AMENDED_DATE` is today if changes are made, otherwise keep previous.
-   - `CONSTITUTION_VERSION` must increment according to semantic versioning rules:
-     * MAJOR: Backward incompatible governance/principle removals or redefinitions.
-     * MINOR: New principle/section added or materially expanded guidance.
-     * PATCH: Clarifications, wording, typo fixes, non-semantic refinements.
-   - If version bump type ambiguous, propose reasoning before finalizing.
+#### Double-Entry Integrity
+- Every transaction MUST maintain double-entry accounting principles
+- All debits MUST equal credits within each transaction
+- Account balances MUST be verifiable at any point in time
 
-3. Draft the updated constitution content:
-   - Replace every placeholder with concrete text (no bracketed tokens left except intentionally retained template slots that the project has chosen not to define yet—explicitly justify any left).
-   - Preserve heading hierarchy and comments can be removed once replaced unless they still add clarifying guidance.
-   - Ensure each Principle section: succinct name line, paragraph (or bullet list) capturing non‑negotiable rules, explicit rationale if not obvious.
-   - Ensure Governance section lists amendment procedure, versioning policy, and compliance review expectations.
+#### Data Reliability
+- All financial calculations MUST be precise to 2 decimal places
+- No data loss or corruption is acceptable
+- Full audit trail for every transaction is mandatory
 
-4. Consistency propagation checklist (convert prior checklist into active validations):
-   - Read `.specify/templates/plan-template.md` and ensure any "Constitution Check" or rules align with updated principles.
-   - Read `.specify/templates/spec-template.md` for scope/requirements alignment—update if constitution adds/removes mandatory sections or constraints.
-   - Read `.specify/templates/tasks-template.md` and ensure task categorization reflects new or removed principle-driven task types (e.g., observability, versioning, testing discipline).
-   - Read each command file in `.specify/templates/commands/*.md` (including this one) to verify no outdated references (agent-specific names like CLAUDE only) remain when generic guidance is required.
-   - Read any runtime guidance docs (e.g., `README.md`, `docs/quickstart.md`, or agent-specific guidance files if present). Update references to principles changed.
+#### Security & Access Control
+- All financial operations MUST be authenticated
+- User permissions MUST be strictly enforced
+- Sensitive financial data MUST be encrypted
 
-5. Produce a Sync Impact Report (prepend as an HTML comment at top of the constitution file after update):
-   - Version change: old → new
-   - List of modified principles (old title → new title if renamed)
-   - Added sections
-   - Removed sections
-   - Templates requiring updates (✅ updated / ⚠ pending) with file paths
-   - Follow-up TODOs if any placeholders intentionally deferred.
+## Part 2: Implementation Guidelines
 
-6. Validation before final output:
-   - No remaining unexplained bracket tokens.
-   - Version line matches report.
-   - Dates ISO format YYYY-MM-DD.
-   - Principles are declarative, testable, and free of vague language ("should" → replace with MUST/SHOULD rationale where appropriate).
+### 2.1 Meta Block Requirements
+Every code file MUST include this meta block:
 
-7. Write the completed constitution back to `.specify/memory/constitution.md` (overwrite).
+```typescript
+/**
+ * @constitution-meta
+ * @version: 1.0.0
+ * @context: [accounting|frontend|backend|database]
+ * @principles: []
+ * @standards: []
+ * @last-updated: YYYY-MM-DD
+ */
+```
 
-8. Output a final summary to the user with:
-   - New version and bump rationale.
-   - Any files flagged for manual follow-up.
-   - Suggested commit message (e.g., `docs: amend constitution to vX.Y.Z (principle additions + governance update)`).
+### 2.2 Context Categories and Standards
 
-Formatting & Style Requirements:
-- Use Markdown headings exactly as in the template (do not demote/promote levels).
-- Wrap long rationale lines to keep readability (<100 chars ideally) but do not hard enforce with awkward breaks.
-- Keep a single blank line between sections.
-- Avoid trailing whitespace.
+#### Accounting Context
+- Double-entry validation with automated checks
+- COA hierarchy rules strictly enforced
+- Financial calculations with 2 decimal precision
+- Transaction integrity with audit trails
+- Test coverage minimum 90% for core logic
 
-If the user supplies partial updates (e.g., only one principle revision), still perform validation and version decision steps.
+#### Frontend Context
+- React with TypeScript mandatory
+- Shadcn/UI component library
+- State management via React Query/RTK
+- WCAG AA accessibility compliance
+- Response time < 500ms for core operations
 
-If critical info missing (e.g., ratification date truly unknown), insert `TODO(<FIELD_NAME>): explanation` and include in the Sync Impact Report under deferred items.
+#### Backend Context
+- FastAPI with strict typing
+- Comprehensive error handling
+- API documentation mandatory
+- Security-first approach
+- Performance < 200ms for common requests
 
-Do not create a new template; always operate on the existing `.specify/memory/constitution.md` file.
+#### Database Context
+- PostgreSQL with Supabase
+- Query optimization required
+- Data integrity constraints
+- Migration version control
+- Backup and recovery procedures
+
+### 2.3 Implementation Examples
+
+#### Accounting Module Example
+```typescript
+/**
+ * @constitution-meta
+ * @version: 1.0.0
+ * @context: accounting
+ * @principles: [
+ *   "double-entry-integrity",
+ *   "data-reliability",
+ *   "security"
+ * ]
+ * @standards: [
+ *   "90% test coverage",
+ *   "transaction-validation",
+ *   "audit-trail"
+ * ]
+ * @last-updated: 2025-09-21
+ */
+
+class TransactionProcessor {
+  // Implementation must follow principles
+}
+```
+
+#### Frontend Component Example
+```typescript
+/**
+ * @constitution-meta
+ * @version: 1.0.0
+ * @context: frontend
+ * @principles: [
+ *   "clarity-over-complexity",
+ *   "reusable-components",
+ *   "accessibility"
+ * ]
+ * @standards: [
+ *   "wcag-aa",
+ *   "response-time-500ms",
+ *   "component-documentation"
+ * ]
+ * @last-updated: 2025-09-21
+ */
+
+const TransactionForm = () => {
+  // Implementation must follow principles
+}
+```
+
+#### API Endpoint Example
+```typescript
+/**
+ * @constitution-meta
+ * @version: 1.0.0
+ * @context: backend
+ * @principles: [
+ *   "data-validation",
+ *   "error-handling",
+ *   "security-first"
+ * ]
+ * @standards: [
+ *   "response-time-200ms",
+ *   "api-documentation",
+ *   "type-safety"
+ * ]
+ * @last-updated: 2025-09-21
+ */
+
+@router.post("/transactions/")
+async def create_transaction():
+    # Implementation must follow principles
+```
+
+## Part 3: Enforcement and Compliance
+
+### 3.1 Usage Rules
+1. **Every** new file MUST include the meta block
+2. Update `@last-updated` when modifying files
+3. List relevant principles from constitution
+4. Include applicable standards
+5. Keep meta block at top of file
+6. Document version changes in history table
+7. File Management Rules:
+   - Before creating a new file after merging or recreation, search for existing similar files
+   - If similar files are found, they MUST be reviewed with the user
+   - Old/duplicate files MUST only be deleted with explicit user consent
+   - Document the deletion in version history for traceability
+
+### 3.2 Review Checklist
+- [ ] Meta block present and properly formatted
+- [ ] Context category correctly specified
+- [ ] Principles align with project constitution
+- [ ] Standards are specific and measurable
+- [ ] Last-updated date is current
+- [ ] Version number is appropriate
+- [ ] Security requirements met
+- [ ] Performance standards achieved
+
+### 3.3 Testing Requirements
+- Unit tests for all accounting logic
+- Integration tests for API endpoints
+- E2E tests for critical workflows
+- Performance testing for response times
+- Security testing for authentication/authorization
+
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0.0 | 2025-09-21 | Initial constitution with core principles and meta block requirements |
+| 1.0.1 | 2025-09-21 | Added file management rules for handling duplicates and old files |

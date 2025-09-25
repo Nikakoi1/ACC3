@@ -1,0 +1,141 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run integration tests for AccountForm",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:integration",
+				"--",
+				"tests/integration/components/AccountForm.test.tsx",
+				"--runInBand"
+			],
+			"problemMatcher": [
+				"$jest-stare"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Re-run integration tests for AccountForm",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:integration",
+				"--",
+				"tests/integration/components/AccountForm.test.tsx",
+				"--runInBand"
+			],
+			"problemMatcher": [
+				"$jest-stare"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Run unit tests (exclude integration/contract)",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test",
+				"--",
+				"-w",
+				"1"
+			],
+			"problemMatcher": [
+				"$jest-stare"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Re-run unit tests (serial)",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test",
+				"--",
+				"-w",
+				"1"
+			],
+			"problemMatcher": [
+				"$jest-stare"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Run unit tests again",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test",
+				"--",
+				"-w",
+				"1"
+			],
+			"problemMatcher": [
+				"$jest-stare"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Run unit tests (timed)",
+			"type": "shell",
+			"command": "npm run test --silent",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Run integration tests (timed)",
+			"type": "shell",
+			"command": "npm run test:integration --silent",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Run integration tests after 4A tweaks",
+			"type": "shell",
+			"command": "npm run test:integration --silent",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Type-check project",
+			"type": "shell",
+			"command": "npm run type-check --silent",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Run integration tests (include new a11y tests)",
+			"type": "shell",
+			"command": "npm run test:integration --silent",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Dev server (keepalive)",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev:keepalive"
+			],
+			"isBackground": true,
+			"problemMatcher": [
+				"$tsc"
+			],
+			"group": "build"
+		},
+		{
+			"label": "Start Dev Server",
+			"type": "shell",
+			"command": "npm run dev",
+			"isBackground": true,
+			"group": "build"
+		}
+	]
+}
